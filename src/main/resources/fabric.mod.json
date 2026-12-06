@@ -5,7 +5,10 @@
 	"name": "PPeTP",
 	"description": "Fixing pet teleportation to work across long distances",
 	"authors": [
-		"TheEpicBlock"
+      {
+        "name": "TheEpicBlock",
+        "contact": { "homepage": "https://theepicblock.nl" }
+      }
 	],
 	"contact": {
 		"homepage": "https://github.com/TheEpicBlock/PPeTP/blob/master/README.md",
