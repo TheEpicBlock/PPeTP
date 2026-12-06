@@ -1,0 +1,52 @@
+name: Make release
+
+on:
+  workflow_dispatch:
+    inputs:
+      changelog:
+        description: 'The changelog to use'
+        required: true
+        type: string
+  workflow_call:
+    inputs:
+      changelog:
+        description: 'The changelog to use'
+        required: true
+        type: string
+
+jobs:
+  make-release:
+    runs-on: ubuntu-latest
+    permissions:
+      # Permission to make releases
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Get version
+        id: get_version
+        run: |
+          grep "mod_version" gradle.properties >> $GITHUB_OUTPUT
+
+      - name: Make release
+        id: make_release
+        uses: ncipollo/release-action@v1
+        with:
+          body: ${{ inputs.changelog }}
+          name: PPeTP ${{ steps.get_version.mod_version }}
+          makeLatest: true
+          tag: v${{ steps.get_version.mod_version }}
+
+      - name: Populate release
+        uses: peter-evans/repository-dispatch@v4
+        with:
+          event-type: release
+          client-payload: |-
+            {
+              "release": {
+                "id": ${{ steps.make_release.id }},
+                "upload_url": "${{ steps.make_release.upload_url }}",
+                "body": "${{ inputs.changelog }}"
+              }
+            }

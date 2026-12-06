@@ -1,0 +1,52 @@
+name: Quick Update
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Minecraft version to update to'
+        required: true
+        type: string
+      changelog:
+        description: 'The changelog to use'
+        required: true
+        type: string
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    permissions:
+      # Permission to write/push
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup jdk
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 26
+          cache: gradle
+
+      - run: python quickupdate.py
+        env:
+          TARGET_VERSION: ${{ inputs.version }}
+
+      - name: Gradle test
+        run: ./gradlew test
+
+      - name: Gradle gametest
+        run: ./gradlew runGameTest
+
+      - uses: stefanzweifel/git-auto-commit-action@v7
+        with:
+          commit_message: "Bump to ${{ inputs.version }}"
+
+  make-release:
+    permissions:
+      contents: write
+    uses: $/.github/workflows/makerelease.yml
+    with:
+      changelog: ${{ inputs.changelog }}
+    secrets: inherit
