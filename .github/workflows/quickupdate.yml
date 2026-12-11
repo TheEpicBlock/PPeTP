@@ -16,8 +16,8 @@ jobs:
   update:
     runs-on: ubuntu-latest
     permissions:
-      # Permission to write/push
       contents: write
+      actions: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -40,8 +40,16 @@ jobs:
         run: ./gradlew runGameTest
 
       - uses: stefanzweifel/git-auto-commit-action@v7
+        id: commit_job
         with:
           commit_message: "Bump to ${{ inputs.version }}"
+      
+      - name: Make the release
+        uses: benc-uk/workflow-dispatch@v1
+        with:
+          workflow: makerelease.yml
+          ref: ${{ steps.commit_job.outputs.commit_hash }}
+          inputs: ${{ toJson(inputs) }}
 
   make-release:
     permissions:

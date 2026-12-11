@@ -7,19 +7,13 @@ on:
         description: 'The changelog to use'
         required: true
         type: string
-  workflow_call:
-    inputs:
-      changelog:
-        description: 'The changelog to use'
-        required: true
-        type: string
 
 jobs:
   make-release:
     runs-on: ubuntu-latest
     permissions:
-      # Permission to make releases
       contents: write
+      actions: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -34,19 +28,12 @@ jobs:
         uses: ncipollo/release-action@v1
         with:
           body: ${{ inputs.changelog }}
-          name: PPeTP ${{ steps.get_version.mod_version }}
+          name: PPeTP ${{ steps.get_version.outputs.mod_version }}
           makeLatest: true
-          tag: v${{ steps.get_version.mod_version }}
+          tag: v${{ steps.get_version.outputs.mod_version }}
 
-      - name: Populate release
-        uses: peter-evans/repository-dispatch@v4
+      - name: Populate the release
+        uses: benc-uk/workflow-dispatch@v1
         with:
-          event-type: release
-          client-payload: |-
-            {
-              "release": {
-                "id": ${{ steps.make_release.id }},
-                "upload_url": "${{ steps.make_release.upload_url }}",
-                "body": "${{ inputs.changelog }}"
-              }
-            }
+          workflow: release.yml
+          inputs: '{ "changelog": "${{ inputs.changelog }}", "release_id": ${{ steps.make_release.outputs.id }} }'

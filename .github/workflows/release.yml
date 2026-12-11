@@ -1,8 +1,16 @@
 name: Release
 
 on:
-  repository_dispatch:
-    types: [ release ]
+  workflow_dispatch:
+    inputs:
+      changelog:
+        description: 'The changelog to use'
+        required: true
+        type: 
+      release_id:
+        description: 'The release to edit'
+        required: true
+        type: number
   release:
     types:
       - published
@@ -31,12 +39,13 @@ jobs:
         with:
           files: 'build/libs/*.jar;!build/libs/*-sources.jar;!build/libs/*-dev.jar'
           repo-token: ${{ secrets.GITHUB_TOKEN }}
+          release-id: ${{ inputs.release_id || github.event.release.id }}
 
       - name: Publish to Modrinth
         run: ./gradlew modrinth
         env:
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
-          CHANGELOG: ${{ github.event.release.body }}
+          CHANGELOG: ${{ inputs.changelog || github.event.release.body }}
 
       - name: Sync README
         run: ./gradlew modrinthSyncBody
