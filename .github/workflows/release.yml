@@ -6,7 +6,7 @@ on:
       changelog:
         description: 'The changelog to use'
         required: true
-        type: 
+        type: string
       release_id:
         description: 'The release to edit'
         required: true

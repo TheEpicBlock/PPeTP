@@ -31,6 +31,8 @@ jobs:
           name: PPeTP ${{ steps.get_version.outputs.mod_version }}
           makeLatest: true
           tag: v${{ steps.get_version.outputs.mod_version }}
+      
+      - run: echo ${{ steps.make_release.outputs.id }}
 
       - name: Populate the release
         uses: benc-uk/workflow-dispatch@v1
