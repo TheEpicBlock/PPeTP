@@ -50,11 +50,3 @@ jobs:
           workflow: makerelease.yml
           ref: ${{ steps.commit_job.outputs.commit_hash }}
           inputs: ${{ toJson(inputs) }}
-
-  make-release:
-    permissions:
-      contents: write
-    uses: $/.github/workflows/makerelease.yml
-    with:
-      changelog: ${{ inputs.changelog }}
-    secrets: inherit
