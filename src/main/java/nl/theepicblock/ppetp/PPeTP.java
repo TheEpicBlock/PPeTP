@@ -1,5 +1,6 @@
 package nl.theepicblock.ppetp;
 
+import eu.pb4.polymer.core.api.other.PolymerGameRule;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.gamerule.v1.GameRuleBuilder;
 import net.minecraft.resources.Identifier;
@@ -21,5 +22,10 @@ public class PPeTP implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		try {
+			PolymerGameRule.registerOverlay(SHOULD_TP_CROSS_DIMENSIONAL);
+		} catch (LinkageError ignored) {
+			// Polymer is not installed, but that's fine
+		}
 	}
 }
